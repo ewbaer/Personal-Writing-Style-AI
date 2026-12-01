@@ -1,8 +1,20 @@
-# Install CUDA PyTorch with setup_windows.bat first.
-Flask==3.1.2
-transformers==4.56.1
-accelerate==1.10.0
-huggingface-hub==0.36.2
+# Application runtime.
+# torch is pinned to a version listed as supported on the ZeroGPU docs page
+# (2.8.0 to 2.13.0 at the time of writing). bitsandbytes is not needed: the
+# ZeroGPU slice has 48 GB, so full bf16 weights are used.
+gradio==6.30.0
+torch==2.13.0
+transformers==5.20.2
+accelerate==1.15.0
 safetensors>=0.4.3,<1
-bitsandbytes==0.48.1
--r requirements/detector.txt
+huggingface-hub>=1.0
+spaces>=0.51
+# Detector (same pins as the local project so the joblib file loads unchanged)
+numpy==2.2.6
+scipy==1.15.3
+scikit-learn==1.7.2
+joblib==1.5.2
+
+# Fine-tuned adapters and Ministral tokenizer
+peft==0.21.2
+mistral-common==1.13.1

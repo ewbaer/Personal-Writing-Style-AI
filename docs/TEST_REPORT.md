@@ -1,26 +1,36 @@
-# Checks run for this package
+# Architecture refactor test report
 
-Source: GitHub commit `bf05db8c2ccd4fd95cc59ad899155e0ce889f1d5` plus the detector and interface updates from this conversation. No changes were pushed to GitHub.
+Source Space: `ewbaer/personal-writing-style-ai`, commit `8256323`.
+Refactor prepared October 30, 2026. No files were uploaded to the live Space by this work.
 
-## Passed
+## Executed checks
 
-- Ten Python tests using Flask 3.1.2, scikit-learn 1.7.2, NumPy 2.2.6, SciPy 1.15.3, pandas 2.3.3 and joblib 1.5.2.
-- Real TF-IDF/logistic-regression fitting on temporary synthetic fixtures, grouped splitting, evaluation, saving, reloading and sentence scoring.
-- Public CSV preparation, label mapping, balanced sampling, duplicate handling and overwrite refusal.
-- Flask page/assets, rewrite response with attached detection, detection routes, malformed input, cross-origin rejection and request-size errors.
-- Prompt assembly, actual six-row training split, matching-input exclusion, validation and busy locking.
-- Qwen loading/generation control flow with mocked Torch/Transformers, including full weights, 4-bit selection, missing CUDA, low VRAM, reuse and lock cleanup.
-- Browser logic with jsdom: rewrite display, word count, inline highlight toggle, edit invalidation, copy, JSON export with current edited detection, light/dark toggle, clearing, late-result rejection and request failures.
-- Python compilation, JavaScript syntax, existing notebook JSON structure and personal CSV/split checks.
+- 23 automated tests passed with Gradio 6.30.0 and the original saved classifier, using injected rewrite services.
+- Covered invalid input/methods, independent request records, snapshots, prompt metadata, missing examples, bounded detector retries, permanent detector failures, detection recovery without regeneration, generation failures without retries, cancellation cleanup, queued cancellation, cancelled/completed status handling, unique JSON exports, stale scores after edits, export expiry, HTML escaping, actual detector scoring, and building/serving the Gradio interface over HTTP.
+- Built a tiny random Qwen2 architecture model locally with `tests/make_tiny_model.py`.
+- Ran `tests/production_smoke.py` against that tiny model using torch 2.13.0+cpu, transformers 5.20.2, accelerate 1.15.0, spaces 0.51.3 and Gradio 6.30.0. The production composition, startup load, prompt tokenization, Transformers streaming, ZeroGPU decorator in local passthrough mode, token-limit warning, run metadata and Gradio API/queue completed successfully.
+- Two independent Gradio clients submitted queued requests successfully in that smoke test.
+- Closed the real tiny-model stream and verified its generation worker thread exited.
+- Python compilation and `git diff --check` passed.
+- The detector artifact and example CSV were checked against the downloaded original; they are unchanged.
 
-Synthetic fixtures were stored outside the package. No fake trained detector is shipped, and fixture scores are not performance claims.
+## Not executed here
 
-## Not verified here
+- Real Qwen2.5-3B GPU inference, ZeroGPU scheduling/quota/cancellation lifecycle on the hosted Space, or GPU performance measurements.
+- Browser visual/interactive tests. The headless browser download failed in this environment; the UI was built and served through real Gradio and tested through its API instead. Most styling is retained; the new Cancel button adds one toolbar control.
+- Browser-driven cancellation timing and refresh behavior on Hugging Face.
+- A 5 to 15 person hosted load test, output-quality comparison, detector calibration, SFT deployment, or DPO training.
 
-This environment has no NVIDIA CUDA device, no Windows command shell and no installed browser executable. Real Qwen inference, GPU speed/memory, Windows launchers and pixel-level browser rendering must be checked on the PC. A browser download was attempted but failed. Browser logic was tested in jsdom instead.
+## Reproduce
 
-The original trained detector was not available here. Its archived report is included as a historical result only. A newly trained detector may produce different scores.
+With the hosted dependencies, Gradio 6.30.0 and pytest installed:
 
-## Folder cleanup verification
+```shell
+python -m pytest tests/test_hosted.py -q
+python tests/make_tiny_model.py /tmp/writing-tiny-model
+python tests/production_smoke.py /tmp/writing-tiny-model
+```
 
-After moving modules into src and training tools into scripts, the Python and UI checks were rerun. Shared paths still point to the root data, models and web folders. Migration checks cover backups, keeping user assets, missing update files and a failed apply.
+The tiny model is only for exercising code. It has random weights and its output is not meaningful. CPU torch was used for these checks instead of a CUDA wheel. On the Space retain the existing requirements and ZeroGPU hardware.
+
+After upload follow the manual checks in `UPLOAD.md`. A local passing test cannot guarantee the behavior of a remote GPU allocation.

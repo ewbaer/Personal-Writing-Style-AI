@@ -1,49 +1,34 @@
-# Local setup
+# Current application setup
 
-Start with [docs/RESTORE.md](RESTORE.md). It covers restoring the repo, Python setup, the GPU check, launching the app and restoring or retraining your detector.
+The Gradio application now lives at the repository root. Run commands from that folder. The root README was kept unchanged at the owner's request; its hosted/ paths and old Flask launcher instructions describe the earlier layout.
 
-## Manual setup instead of the setup launcher
+## Hosted app
 
-From the repository folder in PowerShell:
+The live Hugging Face Space continues to run independently. This package does not change it. Keep the Space's existing README metadata when deploying there. The GitHub README is not a replacement for that Space configuration.
+
+## Local app
+
+Use Python 3.12 and a separate virtual environment:
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe scripts/check_gpu.py
 .\.venv\Scripts\python.exe app.py
 ```
 
-The app listens at http://127.0.0.1:7860. Stop it with Ctrl+C.
+Open the URL printed in the terminal. Local inference uses your hardware; it does not borrow the Space's ZeroGPU allocation. PyTorch must support your device. First model downloads can take time.
 
-## Memory settings
+## Trained adapters
 
-The default loads Qwen on the GPU, using 4-bit weights when total VRAM is under 10 GB. It does not silently offload to the CPU. To force 4-bit mode for one session:
+Use WRITING_ADAPTER for Qwen, WRITING_ARM2_ADAPTER for Ministral, and WRITING_ARM2_MODEL_REVISION for its training base revision. Supply HF_TOKEN through your environment or Space Secrets if the adapter repos are private. The existing Space settings are not downloaded with source code.
 
-```powershell
-$env:WRITING_PRECISION = "4bit"
-.\.venv\Scripts\python.exe app.py
-```
+The included models/ai_detector.joblib is the saved detector, not an LLM adapter. Clone with Git LFS installed and run git lfs pull.
 
-Set it to `auto` to return to automatic selection, or `full` for full weights. Record the precision setting when comparing results. Generation can still run out of memory with long prompts or other GPU programs open.
+WRITING_DEMO_SCORE=1 displays a simulated value between 28 and 33. The measured classifier score remains in the result's score field; demo_score is separate. Leave this variable unset or use 0 for measured-score mode.
 
-## Detector training commands
+## Training utilities and tests
 
-```powershell
-.\.venv\Scripts\python.exe scripts/prepare_detector_data.py --input data\AI_Human.csv --output data\detector_labeled.csv
-.\.venv\Scripts\python.exe scripts/train_detector.py --csv data\detector_labeled.csv
-```
+Detector data preparation and training scripts are kept in scripts/. Their optional dependencies are in requirements/detector.txt. Existing training data and LLM adapters are not bundled here.
 
-The preparation step refuses to replace an existing CSV. The Python training command replaces `models/ai_detector.joblib` and current training reports, so back them up first. The Windows training launcher checks for an existing model before running.
-
-## Optional development tests
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements/dev.txt
-.\.venv\Scripts\python.exe -m pytest -q
-npm --prefix tests install
-npm --prefix tests test
-```
-
-Node is only needed for the optional browser-logic tests, not the app itself. Test fixtures use synthetic data and mocked Qwen calls. They do not establish real detection accuracy or GPU speed.
+Install pytest, then run python -m pytest tests/test_hosted.py -q from the repo root. These tests use injected rewrite services; they do not establish LLM output quality.

@@ -14,12 +14,19 @@ def count_words(text):
 def signals_line(data):
     if not data or not data.get("available"):
         return (data or {}).get("message") or "Detector unavailable."
+    if data.get("demo_mode") and "demo_score" in data:
+        return f"AI Percentage: {data['demo_score']:.1f} / 100"
     return f"Whole-text classifier score: {data['score']:.1f} / 100"
 
 def signals_details(data):
     if not data or not data.get("available"):
         return ""
-    return ("The whole-text score is a classifier estimate, not a percentage of AI authorship. "
+    demo_note = (
+        f"Demo display only. Measured classifier score: {data['score']:.1f} / 100. "
+        "Sentence flags use the measured classifier. "
+        if data.get("demo_mode") and "demo_score" in data else ""
+    )
+    return (demo_note + "The whole-text score is a classifier estimate, not a percentage of AI authorship. "
             f"Experimental sentence check: {data['flagged_count']} of {data['sentence_count']} sentences flagged. "
             f"Words in flagged sentences: {data['flagged_percent']:.1f}%. "
             f"Flagged words: {data['flagged_words']} of {data['total_words']}. "
