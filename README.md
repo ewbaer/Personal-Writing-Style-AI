@@ -6,17 +6,15 @@ I trained both models using supervised fine-tuning with QLoRA on paired drafts a
 
 For evaluation, the project includes a trained TF-IDF and logistic regression classifier, a character-change count, and a MiniLM-based meaning-similarity estimate. These support manual checks for natural wording, preserved facts, missing details, and added claims. Any simulated display scores used for interface testing are separate from measured evaluation results.
 
-## Personal Computer Hardware Specifications
+**[Open Writing Desk](https://huggingface.co/spaces/ewbaer/personal-writing-style-ai)**
 
-## Hardware Specifications
+## Personal Computer Hardware Specifications
 
 - **CPU:** AMD Ryzen 7 5800X, 8 cores and 16 threads
 - **GPU:** MSI NVIDIA RTX 5070 Ti Ventus 3X OC, 16 GB dedicated VRAM and up to 16 GB shared system memory, totaling up to 32 GB available graphics memory
 - **RAM:** 32 GB DDR4-3200
 
 Shared GPU memory uses system RAM and does not provide the same performance as dedicated VRAM.
-
-**[Open Writing Desk](https://huggingface.co/spaces/ewbaer/personal-writing-style-ai)**
 
 ## What you can do
 
@@ -33,13 +31,13 @@ The live app runs on Hugging Face ZeroGPU, so visitors do not need a local GPU o
 | Experiment | Base model | Training hardware |
 | --- | --- | --- |
 | ARM 1 | `Qwen/Qwen2.5-3B-Instruct` | NVIDIA RTX 5070 Ti |
-| ARM 2 | `mistralai/Ministral-3-8B-Instruct-2512-BF16` | NVIDIA A30 on TAMU LAUNCH |
+| ARM 2 | `mistralai/Ministral-3-8B-Instruct-2512-BF16` | NVIDIA RTX 5070 Ti |
 
 Both models were trained using **supervised fine-tuning with QLoRA**. The training pairs were prepared from [humanizer-data](https://huggingface.co/datasets/jialinyyzz/humanizer-data). Each pair gives the model a draft and a target rewrite. QLoRA trains a small adapter while keeping the base model weights frozen.
 
 The two runs started with the same prepared data splits. Their tokenizers handled text differently, so a few long examples were filtered differently. The Ministral run used 3,886 training examples and 569 validation examples. It completed one epoch in 486 steps, with a final logged validation loss of 0.6678.
 
-The trained adapters are loaded separately from the base models. The hosted app has been checked with a real ARM 2 export showing `"adapter_loaded": true`. These completed training runs used SFT; DPO was part of the original plan.
+The trained adapters are loaded separately from the base models. The hosted app has been checked with a real ARM 2 export showing `"adapter_loaded": true`. These completed training runs used SFT
 
 ## Using the app
 
