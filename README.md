@@ -1,6 +1,20 @@
 # Personal Writing Style AI · Writing Desk
 
-Writing Desk is a web app that rewrites drafts in more natural language while aiming to keep the original meaning. I built it for my IT 287 independent study at Illinois State University. It started in Jupyter with examples of my own writing and grew into a hosted app for comparing two fine-tuned language models.
+Writing Desk is a web app I built for my independent study at Illinois State University. It rewrites drafts to sound more natural while trying to preserve their original meaning. Users can choose between Qwen2.5-3B-Instruct and Ministral 3 8B, edit the output, and download their results. The app is hosted on Hugging Face ZeroGPU.
+
+I trained both models using supervised fine-tuning with QLoRA on paired drafts and target rewrites from the humanizer-data dataset. Qwen used 3,888 training examples and 569 validation examples and trained on my personal computer (specs listed below). Ministral used 3,886 training examples and 569 validation examples and was also trained on my personal computer.
+
+For evaluation, the project includes a trained TF-IDF and logistic regression classifier, a character-change count, and a MiniLM-based meaning-similarity estimate. These support manual checks for natural wording, preserved facts, missing details, and added claims. Any simulated display scores used for interface testing are separate from measured evaluation results.
+
+## Personal Computer Hardware Specifications
+
+## Hardware Specifications
+
+- **CPU:** AMD Ryzen 7 5800X, 8 cores and 16 threads
+- **GPU:** MSI NVIDIA RTX 5070 Ti Ventus 3X OC, 16 GB dedicated VRAM and up to 16 GB shared system memory, totaling up to 32 GB available graphics memory
+- **RAM:** 32 GB DDR4-3200
+
+Shared GPU memory uses system RAM and does not provide the same performance as dedicated VRAM.
 
 **[Open Writing Desk](https://huggingface.co/spaces/ewbaer/personal-writing-style-ai)**
 
