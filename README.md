@@ -4,6 +4,9 @@ Writing Desk is a web app I built for my independent study at Illinois State Uni
 
 I trained both models using supervised fine-tuning with QLoRA on paired drafts and target rewrites from the humanizer-data dataset. Qwen used 3,888 training examples and 569 validation examples and trained on my personal computer (specs listed below). Ministral used 3,886 training examples and 569 validation examples and was also trained on my personal computer.
 
+- **First dataset used:** [AI vs. Human Text](https://www.kaggle.com/datasets/shanegerami/ai-vs-human-text/data)
+- **Second dataset used:** [humanizer-data](https://huggingface.co/datasets/jialinyyzz/humanizer-data)
+
 For evaluation, the project includes a trained TF-IDF and logistic regression classifier, a character-change count, and a MiniLM-based meaning-similarity estimate. These support manual checks for natural wording, preserved facts, missing details, and added claims. Any simulated display scores used for interface testing are separate from measured evaluation results.
 
 **[Open Writing Desk](https://huggingface.co/spaces/ewbaer/personal-writing-style-ai)**
